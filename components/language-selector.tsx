@@ -1,60 +1,26 @@
 "use client"
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-} from "@/components/ui/dropdown-menu"
-import { Globe, Check, WifiOff } from "lucide-react"
-import { useTranslation } from "@/hooks/use-translation"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { useI18n } from "./i18n-provider"
 
 export function LanguageSelector() {
-  const { currentLanguage, changeLanguage, languages, languageInfo } = useTranslation()
-  const [isOpen, setIsOpen] = useState(false)
-  const [offline, setOffline] = useState(false)
+  const { language, setLanguage, languages } = useI18n()
 
   return (
-    <DropdownMenu
-      open={isOpen}
-      onOpenChange={(open) => {
-        setIsOpen(open)
-        if (open) {
-          try {
-            const o = localStorage.getItem("offline-mode") === "true"
-            setOffline(o)
-          } catch {}
-        }
-      }}
-    >
-      <DropdownMenuTrigger asChild>
-          <Button variant="outline" size="sm" className="gap-2 bg-transparent">
-          <Globe className="h-4 w-4" />
-          <span className="inline">{languageInfo?.flag} {languageInfo?.nativeName || "Language"}</span>
-        </Button>
-      </DropdownMenuTrigger>
-        <DropdownMenuContent align="end" className="w-56">
-        {languages.map((language) => (
-          <DropdownMenuItem
-            key={language.code}
-            onClick={() => {
-              changeLanguage(language.code)
-              setIsOpen(false)
-            }}
-            className="flex items-center justify-between cursor-pointer"
-          >
-            <div className="flex items-center gap-2">
-              <span>{language.flag}</span>
-              <span>{language.nativeName}</span>
-            </div>
-            {currentLanguage === language.code && <Check className="h-4 w-4 text-green-600" />}
-          </DropdownMenuItem>
-        ))}
-        {/* Offline mode removed per request */}
-      </DropdownMenuContent>
-    </DropdownMenu>
+    <div className="w-[180px]">
+      <Select value={language} onValueChange={setLanguage}>
+        <SelectTrigger className="w-full rounded-lg border border-gray-300 shadow-sm focus:ring-2 focus:ring-green-500">
+          <SelectValue placeholder="Select language" />
+        </SelectTrigger>
+        <SelectContent>
+          {languages.map((lang) => (
+            <SelectItem key={lang.code} value={lang.code}>
+              <span className="mr-2">{lang.flag}</span>
+              {lang.nativeName} <span className="text-gray-500 ml-1">({lang.name})</span>
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </div>
   )
 }
